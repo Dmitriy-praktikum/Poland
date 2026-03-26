@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День с редактором — Głos Polski</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap');
+
+:root {
+  --red: #CC0000;
+  --red-light: #fff0f0;
+  --red-dark: #8b0000;
+  --ink: #1a1a1a;
+  --muted: #555;
+  --faint: #888;
+  --bg: #f7f5f0;
+  --paper: #fffef9;
+  --rule: #ddd;
+  --amber: #c8860a;
+  --amber-bg: #fef9ed;
+  --green: #1a6b2e;
+  --green-bg: #edf7f0;
+  --blue: #1a4080;
+  --blue-bg: #edf2fb;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* === HEADER === */
+.masthead {
+  background: var(--paper);
+  border-bottom: 3px double #aaa;
+  padding: 0;
+}
+.flag-bar {
+  display: flex;
+  height: 8px;
+}
+.flag-w { flex: 1; background: #f0ede5; }
+.flag-r { flex: 1; background: var(--red); }
+
+.masthead-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 1rem;
+}
+.mh-left { font-size: 11px; color: var(--faint); line-height: 1.8; }
+.mh-title { text-align: center; }
+.mh-title h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--ink);
+  line-height: 1;
+}
+.mh-title .subtitle {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-top: 4px;
+}
+.mh-right { font-size: 11px; color: var(--faint); text-align: right; line-height: 1.8; }
+
+.mh-rule {
+  border: none;
+  border-top: 1px solid var(--rule);
+  margin: 1rem 2rem 0;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.intro-strip {
+  background: var(--red);
+  color: white;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 2rem;
+}
+
+/* === NAV === */
+.timeline-nav {
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0;
+}
+.timeline-nav::-webkit-scrollbar { display: none; }
+
+.tl-btn {
+  flex-shrink: 0;
+  padding: 10px 18px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  border: none;
+  border-right: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--faint);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+.tl-btn:hover { background: var(--bg); color: var(--ink); }
+.tl-btn.active {
+  background: var(--ink);
+  color: white;
+  font-weight: 500;
+}
+
+/* === CONTENT === */
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.section { display: none; }
+.section.visible { display: block; }
+
+.section-header {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.75rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+.time-big {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--red);
+  line-height: 1;
+}
+.section-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* === TYPOGRAPHY === */
+.prose {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.prose p { margin-bottom: 1rem; }
+.prose strong { font-weight: 500; }
+.prose em { font-style: italic; }
+
+.lead {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+/* === BLOCKS === */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  margin: 1.5rem 0;
+  overflow: hidden;
+}
+.card-header {
+  background: #f0ede5;
+  padding: 8px 14px;
+  font-size: 11px;
+  color: var(--faint);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.mac-dots { display: flex; gap: 5px; }
+.mac-dots span { width: 10px; height: 10px; border-radius: 50%; }
+.d-r { background: #ff5f57; }
+.d-y { background: #febc2e; }
+.d-g { background: #28c840; }
+.card-body { padding: 16px; }
+
+/* CHAT */
+.chat-msg {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+.chat-msg.me { flex-direction: row-reverse; }
+
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.av-mk { background: #d4e4f7; color: #1a4080; }
+.av-ap { background: #d4f0e0; color: #1a6b2e; }
+.av-jw { background: #fce4d4; color: #8b3a1a; }
+.av-kb { background: #e8d4f7; color: #5a1a8b; }
+.av-rk { background: #faf0d4; color: #8b6e1a; }
+.av-sys { background: #eee; color: #666; }
+
+.bubble {
+  background: #f0ede5;
+  border: 1px solid #e0ddd5;
+  border-radius: 2px 12px 12px 12px;
+  padding: 8px 12px;
+  max-width: 480px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bubble-name { font-size: 10px; color: var(--faint); margin-bottom: 3px; }
+.bubble-time { font-size: 10px; color: var(--faint); margin-top: 4px; text-align: right; }
+.bubble-pl { font-size: 11px; color: var(--faint); font-style: italic; margin-top: 4px; }
+
+.me .bubble {
+  background: var(--red);
+  color: white;
+  border-radius: 12px 2px 12px 12px;
+  border-color: var(--red-dark);
+}
+.me .bubble-pl { color: rgba(255,255,255,0.65); }
+.me .bubble-time { color: rgba(255,255,255,0.6); }
+
+/* FRONT PAGE MOCK */
+.newspaper {
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  background: var(--paper);
+}
+.np-masthead {
+  background: var(--ink);
+  color: white;
+  text-align: center;
+  padding: 8px;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  letter-spacing: 4px;
+}
+.np-dateline {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 12px;
+  font-size: 10px;
+  color: var(--faint);
+  border-bottom: 2px solid var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+}
+.np-kicker {
+  background: var(--red);
+  color: white;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: 3px 12px;
+}
+.np-body { padding: 16px; display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.np-h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.np-deck { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+.np-byline { font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 1px; border-top: 1px solid var(--rule); padding-top: 6px; }
+.np-sidebar { border-left: 1px solid var(--rule); padding-left: 16px; }
+.np-side-item { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.np-side-item:last-child { border-bottom: none; }
+.np-sh { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+.np-ss { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* AGENDA */
+.agenda-block {
+  background: var(--amber-bg);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 4px 4px 0;
+  padding: 14px 16px;
+  margin: 1.5rem 0;
+}
+.agenda-title { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); margin-bottom: 10px; }
+.agenda-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(200,134,10,0.2);
+  font-size: 13px;
+}
+.agenda-row:last-child { border-bottom: none; }
+.vote-yes { color: var(--green); font-weight: 500; font-size: 12px; }
+.vote-no { color: var(--red); font-weight: 500; font-size: 12px; }
+.vote-hold { color: var(--amber); font-weight: 500; font-size: 12px; }
+
+/* CALL BLOCK */
+.call-block {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  background: var(--paper);
+}
+.call-hdr {
+  background: #f0ede5;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.call-icon { font-size: 18px; }
+.call-name { font-weight: 500; font-size: 14px; }
+.call-role { font-size: 11px; color: var(--faint); }
+.call-body { padding: 16px; }
+.call-line { font-size: 13px; margin-bottom: 10px; line-height: 1.6; }
+.spk-a { color: var(--muted); font-weight: 500; }
+.spk-b { color: var(--red-dark); font-weight: 500; }
+
+/* DOC EDIT */
+.doc-edit {
+  background: #1a1a1a;
+  color: #d0d0d0;
+  border-radius: 4px;
+  padding: 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 1.5rem 0;
+}
+.del { color: #e06c75; text-decoration: line-through; }
+.add { color: #98c379; }
+.cmt { color: #5c6370; font-style: italic; }
+.doc-filename { color: #61afef; margin-bottom: 10px; }
+
+/* STAT GRID */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 1.5rem 0;
+}
+.stat-box {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: center;
+}
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--red);
+}
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+/* CONTEXT BOX */
+.context-box {
+  background: var(--amber-bg);
+  border: 1px solid #f0c45a;
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin: 1.5rem 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #5a3a00;
+}
+.context-box strong { font-weight: 500; color: var(--amber); }
+
+.alert-box {
+  background: var(--red-light);
+  border: 1px solid #f7c4c4;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin: 1rem 0;
+  font-size: 13px;
+  color: var(--red-dark);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.blink-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--red); flex-shrink: 0;
+  animation: blink 1.1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.info-box {
+  background: var(--blue-bg);
+  border: 1px solid #b5c9ee;
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin: 1.5rem 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #0a2860;
+}
+
+/* PRESSURE */
+.pressure-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.p-label { min-width: 180px; color: var(--muted); }
+.p-bar-wrap { flex: 1; background: #e8e5de; border-radius: 3px; height: 7px; overflow: hidden; }
+.p-bar-fill { height: 100%; border-radius: 3px; }
+.p-hi { background: var(--red); }
+.p-med { background: var(--amber); }
+.p-lo { background: var(--green); }
+.p-val { min-width: 36px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+
+/* QUOTE */
+.pullquote {
+  border-left: 3px solid var(--rule);
+  padding: 0.5rem 1.25rem;
+  margin: 1.5rem 0;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-style: italic;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* GLOSSARY */
+.gloss-item {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+.gloss-item:last-child { border-bottom: none; }
+.g-term { font-family: 'IBM Plex Mono', monospace; font-weight: 500; color: var(--red-dark); }
+.g-def { color: var(--muted); line-height: 1.5; }
+
+/* SOURCES */
+.sources {
+  font-size: 11px;
+  color: var(--faint);
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+  margin-top: 2rem;
+  font-family: 'IBM Plex Mono', monospace;
+  line-height: 1.8;
+}
+
+/* DIVIDER */
+.ornament {
+  text-align: center;
+  color: var(--rule);
+  font-size: 20px;
+  margin: 1.5rem 0;
+  letter-spacing: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="flag-bar">
+    <div class="flag-w"></div>
+    <div class="flag-r"></div>
+  </div>
+  <div class="masthead-inner">
+    <div class="mh-left">
+      Рабочий день<br>польского редактора
+    </div>
+    <div class="mh-title">
+      <h1>Głos Polski</h1>
+      <div class="subtitle">Один день с редактором · Март 2026</div>
+    </div>
+    <div class="mh-right">
+      Польша, Варшава
+    </div>
+  </div>
+  <hr class="mh-rule">
+  <div class="intro-strip">
+    Современные зарубежные СМИ
+  </div>
+</div>
+
+<nav class="timeline-nav" id="tlnav">
+  <button class="tl-btn active" onclick="show('s0')">📰 Контекст</button>
+  <button class="tl-btn" onclick="show('s1')">07:00 Утро</button>
+  <button class="tl-btn" onclick="show('s2')">09:00 Планёрка</button>
+  <button class="tl-btn" onclick="show('s3')">11:30 Давление</button>
+  <button class="tl-btn" onclick="show('s4')">13:30 Звонок</button>
+  <button class="tl-btn" onclick="show('s5')">15:00 Молния</button>
+  <button class="tl-btn" onclick="show('s6')">17:00 Вёрстка</button>
+  <button class="tl-btn" onclick="show('s7')">19:30 Итог</button>
+  <button class="tl-btn" onclick="show('s8')">📖 Глоссарий</button>
+</nav>
+
+<main class="main">
+
+<!-- ===== SECTION 0: КОНТЕКСТ ===== -->
+<div class="section visible" id="s0">
+  <div class="section-header">
+    <div class="time-big">Контекст</div>
+    <div class="section-label">Польские медиа: что нужно знать перед чтением</div>
+  </div>
+
+  <p class="lead">Чтобы понять один рабочий день редактора польской газеты — нужно знать фон. За 2015–2025 годы польская журналистика стала ареной острейшей политической борьбы.</p>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-num">47%</div>
+      <div class="stat-lbl">поляков получают новости из соцсетей (Reuters Institute Digital News Report, 2024)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">~55 тыс.</div>
+      <div class="stat-lbl">ежедневный тираж Gazeta Wyborcza — крупнейшей качественной газеты страны (2024)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">29-е</div>
+      <div class="stat-lbl">место Польши в Индексе свободы прессы RSF (2024) — рост с 66-го в 2023 г.</div>
+    </div>
+  </div>
+
+  <div class="context-box">
+    <strong>Хронология медиавойны (2015–2025):</strong><br>
+    2015–2023 — правительство PiS («Право и справедливость») превратило государственное телевидение TVP в инструмент партийной пропаганды. 
+    2021 — государственная компания Orlen купила региональный концерн Polska Press (20 газет, 120 сайтов). Сделку осудили ОБСЕ и Совет Европы.
+    2021 — закон «Lex TVN» пытался лишить лицензии независимый канал TVN24 (собственник — американский Warner Bros. Discovery). Провалился под международным давлением.
+    Октябрь 2023 — победа коалиции Туска на выборах.
+    Декабрь 2023 — силовая «зачистка» руководства TVP, запертые сотрудники, прямой эфир из осаждённой студии.
+    2024–2025 — суды тормозят медиареформу. Редакторы живут в «правовом тумане».
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-num">TVN24</div>
+      <div class="stat-lbl">Ведущий новостной кабельный канал. Владелец — Warner Bros. Discovery. Рейтинг доверия 54% (Kantar 2024)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">Agora S.A.</div>
+      <div class="stat-lbl">Издатель Gazeta Wyborcza. Акции публично торгуются. Выручка сократилась на 12% в 2022 г. из-за рекламного кризиса</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">65%</div>
+      <div class="stat-lbl">поляков доверяют печатной прессе больше, чем онлайн-СМИ (Kantar Media, 2023)</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>Наш герой — <strong>Марек Ковальски</strong> (Marek Kowalski), главный редактор вымышленной, но типичной варшавской ежедневной газеты <em>Głos Polski</em> («Голос Польши»). Тираж — около 50 тысяч экземпляров, сильная онлайн-версия, либерально-центристская позиция. Учредитель — немецкий медиахолдинг, что регулярно порождает обвинения в «иностранном влиянии».</p>
+    <p>Редакция — 85 сотрудников, из них 42 журналиста. Бюджет сократили на 15% в прошлом году. Марек ведёт эту должность пять лет. Следующие страницы — реконструкция его рабочего дня.</p>
+  </div>
+
+  <div class="sources">
+    Источники: Reuters Institute Digital News Report 2024 · Reporters Without Borders Press Freedom Index 2024 · Kantar Media Poland 2023 · Mediapanel (Nielsen Polska) · Agora S.A. Annual Report 2023 · OSCE Media Freedom Report 2022
+  </div>
+</div>
+
+<!-- ===== SECTION 1: 07:00 ===== -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <div class="time-big">07:00</div>
+    <div class="section-label">Утро. Телефон, кофе, первые тревоги</div>
+  </div>
+
+  <div class="prose">
+    <p>Будильник — 06:40. К семи я уже за ноутбуком. Первым делом открываю <em>Mediapanel</em> — польский аналог счётчика аудитории. Вчера наш материал о судебной реформе собрал 210 тысяч просмотров. Хорошо. Но расследование о коррупции в местных органах власти, которое готовили три недели, — только 38 тысяч Журналистика расследований не «продаётся». Это знаешь, но всё равно больно смотреть.</p>
+    <p>В 07:12 телефон уже вибрирует — Анна, мой выпускающий редактор. Открываю рабочий чат.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots">
+        <span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>
+      </div>
+      Głos Polski · Slack #редколлегия · 07:08–07:31
+    </div>
+    <div class="card-body">
+      <div class="chat-msg">
+        <div class="avatar av-ap">АП</div>
+        <div>
+          <div class="bubble-name">Анна Павляк — выпускающий редактор</div>
+          <div class="bubble">
+            Marku, mamy problem. Agencja PAP właśnie puściła depeszę — nocny wypadek autokaru pod Łodzią, 3 ofiary, 20 rannych. Nasi na miejscu za 40 minut.
+            <div class="bubble-pl">Марек, у нас проблема. Агентство PAP только что дало сообщение — ночная авария автобуса под Лодзью, 3 погибших, 20 раненых. Наши на месте через 40 минут.</div>
+          </div>
+          <div class="bubble-time">07:08</div>
+        </div>
+      </div>
+
+      <div class="chat-msg me">
+        <div class="avatar av-mk">МК</div>
+        <div>
+          <div class="bubble">
+            Rozumiem. Czekamy na potwierdzenie z policji — nie wychodzimy przed TVN. Kasia niech robi już lead.
+            <div class="bubble-pl">Понял. Ждём подтверждения от полиции — не выходим раньше TVN. Пусть Кася уже пишет лид.</div>
+          </div>
+          <div class="bubble-time">07:11</div>
+        </div>
+      </div>
+
+      <div class="chat-msg">
+        <div class="avatar av-jw">ЯВ</div>
+        <div>
+          <div class="bubble-name">Яцек Войцеховский — заведующий отделом политики</div>
+          <div class="bubble">
+            Rano przyszedł mail od rzecznika MEN — chcą odpowiedzi na nasz tekst o podręcznikach do jutra rana. Coś kombinują.
+            <div class="bubble-pl">Утром пришло письмо от пресс-секретаря Министерства просвещения — хотят ответа на наш материал о учебниках до завтра утра. Что-то замышляют.</div>
+          </div>
+          <div class="bubble-time">07:15</div>
+        </div>
+      </div>
+
+      <div class="chat-msg me">
+        <div class="avatar av-mk">МК</div>
+        <div>
+          <div class="bubble">
+            Jacu, daj im 48h. I zrób screeny korespondencji — na wszelki wypadek.
+            <div class="bubble-pl">Яцек, дай им 48 часов. И сделай скрины переписки — на всякий случай.</div>
+          </div>
+          <div class="bubble-time">07:18</div>
+        </div>
+      </div>
+
+      <div class="chat-msg">
+        <div class="avatar av-rk">РK</div>
+        <div>
+          <div class="bubble-name">Рафаэль Красиньски — онлайн-редактор</div>
+          <div class="bubble">
+            Marek — wczorajszy wywiad z opozycją dobił 210k uv. Możemy zrobić serię? Temat sprzedaje się sam.
+            <div class="bubble-pl">Марек — вчерашнее интервью с оппозицией добило 210к уникальных посетителей. Можем сделать серию? Тема сама себя продаёт.</div>
+          </div>
+          <div class="bubble-time">07:24</div>
+        </div>
+      </div>
+
+      <div class="chat-msg me">
+        <div class="avatar av-mk">МК</div>
+        <div>
+          <div class="bubble">
+            Rafał, nie gonię za klikami. Ale pomysł na serię dobry — weź to na planówkę.
+            <div class="bubble-pl">Рафаэль, я не гонюсь за кликами. Но идея с серией хорошая — вынеси на планёрку.</div>
+          </div>
+          <div class="bubble-time">07:31</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>В 07:45 я уже в редакции. По дороге слушаю <em>Polskie Radio Program Pierwszy</em> — утренний эфир. Авария под Лодзью идёт вторым сюжетом. Значит, TVN24 её уже выдал. Мы отстали на 20 минут. Догнать невозможно — надо переигрывать качеством.</p>
+  </div>
+
+  <div class="pullquote">
+    «Цифровая скорость убила нас не тогда, когда появился интернет, а когда мы начали с ним соревноваться.»
+  </div>
+
+  <div class="sources">
+    Реальный контекст: Польское агентство печати PAP — аналог ТАСС, публичная структура. Reuters Institute (2024): польские редакторы называют «скорость vs качество» главным ежедневным противоречием.
+  </div>
+</div>
+
+<!-- ===== SECTION 2: 09:00 ПЛАНЁРКА ===== -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <div class="time-big">09:00</div>
+    <div class="section-label">Утренняя планёрка. Что пойдёт на первую полосу</div>
+  </div>
+
+  <div class="prose">
+    <p>Планёрка у нас в 09:00 — железное правило. Участвуют: я, Анна (выпуск), Яцек (политика), Магда Новак (экономика), Рафаэль (онлайн), Катажина Блажей (репортёр-расследователь) и Лукаш Марек из визуального отдела. Переговорная — маленький стол, большой экран с тремя вкладками: Google Docs с планом, Mediapanel, и лента PAP.</p>
+    <p>Я открываю собрание. Семь человек, восемь тем, 45 минут.</p>
+  </div>
+
+  <div class="agenda-block">
+    <div class="agenda-title">📋 Повестка утренней планёрки · 09:00 · 15 марта 2026
+    </div>
+    <div class="agenda-row" style="font-weight:500;font-size:12px;color:var(--muted);">
+      <span>Тема</span><span>За</span><span>Против</span>
+    </div>
+    <div class="agenda-row">
+      <span>🚌 Авария автобуса под Лодзью</span>
+      <span class="vote-yes">✓ В номер</span>
+      <span class="vote-no">Стр. 4</span>
+    </div>
+    <div class="agenda-row">
+      <span>⚖️ Решение Конституционного трибунала по абортам</span>
+      <span class="vote-yes">✓ Полоса 1</span>
+      <span>—</span>
+    </div>
+    <div class="agenda-row">
+      <span>💰 Инфляция — данные ЦСУ (4,9% янв. 2026)</span>
+      <span class="vote-yes">✓ Полоса 1</span>
+      <span>—</span>
+    </div>
+    <div class="agenda-row">
+      <span>🏛️ Реформа TVP — статус судебных блокировок</span>
+      <span class="vote-yes">✓ Стр. 3</span>
+      <span>—</span>
+    </div>
+    <div class="agenda-row">
+      <span>🌾 ЕС и польское зерно — споры с Украиной</span>
+      <span class="vote-hold">⏸ Завтра</span>
+      <span class="vote-no">Нет места</span>
+    </div>
+    <div class="agenda-row">
+      <span>🏘️ Расследование: коррупция в малых гминах</span>
+      <span class="vote-hold">⏸ Суббота</span>
+      <span class="vote-no">Нет фото</span>
+    </div>
+    <div class="agenda-row">
+      <span>🎬 Интервью с оппозицией (серия) — предложение Рафаэля</span>
+      <span class="vote-yes">✓ Онлайн</span>
+      <span class="vote-no">Не печать</span>
+    </div>
+    <div class="agenda-row">
+      <span>🌍 Варшавский климатический саммит</span>
+      <span class="vote-no">✗ Нет ресурса</span>
+      <span>—</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots">
+        <span class="d-r"></span><span class="d-y"></span><span class="d-g"></span>
+      </div>
+      Диалог планёрки — реконструкция
+    </div>
+    <div class="card-body">
+    <div class="call-line">
+        <span class="spk-b">МАРЕК:</span> Итак, первая полоса. Трибунал или инфляция на шапку? Яцек, начнём с тебя.
+      </div>
+      <div class="call-line">
+        <span class="spk-b">ЯЦЕК:</span> Трибунал, без вариантов. Решение по абортам — это живая тема, люди реагируют. Вчера тысячи вышли на улицы. Инфляция — важная цифра, но она не держит в напряжении.
+      </div>
+      <div class="call-line">
+        <span class="spk-a">МАГДА (экономика):</span> Подожди. 4,9% — это не просто цифра. Это цены в магазине, которые люди чувствуют каждый день. У нас падают подписчики в небольших городах — а там именно экономика волнует больше всего. Мы слишком часто ставим политику над жизнью.
+      </div>
+      <div class="call-line">
+        <span class="spk-b">ЯЦЕК:</span> Магда, политика и есть жизнь. Трибунал блокирует закон — это напрямую касается женщин по всей стране, не только в Варшаве.
+      </div>
+      <div class="call-line">
+        <span class="spk-a">АННА:</span> Стоп. У нас нет необходимости выбирать одно. Трибунал — главный заголовок, инфляция — сразу под ним, крупным шрифтом, с маленькой инфографикой. Лукаш, успеешь?
+      </div>
+      <div class="call-line">
+        <span class="spk-a">ЛУКАШ (визуал):</span> Если данные от Магды до двух — успею.
+      </div>
+      <div class="call-line">
+        <span class="spk-a">МАГДА:</span> Дам до часа.
+      </div>
+      <div class="call-line">
+        <span class="spk-b">МАРЕК:</span> Отлично, решено. Теперь расследование. Катажина, почему только суббота?
+      </div>
+      <div class="call-line">
+        <span class="spk-a">КАТАЖИНА:</span> Один из источников пока не готов разговаривать. Встречаемся завтра вечером. Кроме того — я называю имена чиновников, мне нужно, чтобы юрист всё проверил. Это не перестраховка.
+      </div>
+      <div class="call-line">
+        <span class="spk-b">МАРЕК:</span> Правильно делаешь. Я позвоню юристу сразу после планёрки. Без его ОК — ничего не публикуем. Помните, что случилось с Rzeczpospolita в прошлом году — выплатили штраф в 200 тысяч злотых за материал, где не хватило доказательной базы.
+      </div>
+      <div class="call-line">
+        <span class="spk-a">АННА:</span> Помним. Хорошо, что ты напоминаешь.
+      </div>
+      <div class="call-line">
+        <span class="spk-b">МАРЕК:</span> Климатический саммит — у кого есть кто на этом?
+      </div>
+      <div class="call-line">
+        <span class="spk-a">РАФАЭЛЬ (онлайн):</span> Никого свободного нет. Можем взять материал у партнёрского агентства и поставить онлайн. В печать не пойдёт.
+      </div>
+      <div class="call-line">
+        <span class="spk-b">МАРЕК:</span> Хорошо. Онлайн — да, печать — нет. Всё, поехали.</div>
+    </div>
+  </div>
+
+  <div class="context-box">
+    <strong>Реальный контекст:</strong> В 2024 г. польская газета Rzeczpospolita проиграла иск о диффамации на 200 тыс. злотых (~50 тыс. евро) после публикации имён чиновников без достаточных доказательств. Польское законодательство о клевете относительно жёсткое по европейским меркам.
+  </div>
+
+  <div class="newspaper">
+    <div class="np-masthead">GŁOS POLSKI</div>
+    <div class="np-dateline">
+      <span>Nr 73/2026 · Warszawa</span>
+      <span>Sobota, 15 marca 2026</span>
+      <span>Cena: 4,90 zł</span>
+    </div>
+    <div class="np-kicker">MAKIETA PIERWSZEJ STRONY · ВЕРСИЯ 1 · 09:45</div>
+    <div class="np-body">
+      <div>
+        <div class="np-h1">Trybunał Konstytucyjny blokuje zmiany w prawie aborcyjnym. Rząd zapowiada kolejny projekt</div>
+        <div class="np-deck">Sąd pod kierownictwem mianowanym przez PiS odrzucił nowelizację koalicji Tuska. Tysiące kobiet na ulicach Warszawy. Premier: «To nie jest ostatnie słowo».</div>
+        <div class="np-byline">Jacek Wojciechowski · głospol.pl · zdjęcie: PAP/Radek Pietruszka</div>
+      </div>
+      <div class="np-sidebar">
+        <div class="np-side-item">
+          <div class="np-sh">Inflacja w Polsce: 4,9%</div>
+          <div class="np-ss">Główny Urząd Statystyczny podał dane za styczeń. Żywność podrożała o 6,1%. Ekonomiści: szczyt za nami?</div>
+        </div>
+        <div class="np-side-item">
+          <div class="np-sh">Tragiczny wypadek busa pod Łodzią</div>
+          <div class="np-ss">3 ofiary, 20 rannych. Kierowca zasnął za kierownicą — wstępne ustalenia policji.</div>
+        </div>
+        <div class="np-side-item">
+          <div class="np-sh">TVP reforma: kolejne starcie w sądzie</div>
+          <div class="np-ss">Sąd Rejonowy odłożył decyzję o zarządzie TVP na 21 marca.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sources">
+    Данные для инфографики: Główny Urząd Statystyczny (ЦСУ Польши), коммюнике 14.03.2025 · Демонстрации: PAP, 14.03.2025, 18:40 · TVP: решение Sąd Rejonowy Warszawa, дело IV GC 1145/24
+  </div>
+</div>
+
+<!-- ===== SECTION 3: 11:30 ДАВЛЕНИЕ ===== -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="time-big">11:30</div>
+    <div class="section-label">Давление. Рекламодатели и политики</div>
+  </div>
+
+  <div class="prose">
+    <p>После планёрки — час спокойной работы. В 11:15 стучит Анна: «У тебя есть пять минут?» Это код: «У нас проблема, которую нельзя писать в чат». Закрываем дверь.</p>
+    <p>«Pozycja Media Holding» — наш крупнейший рекламодатель, 18% от общей рекламной выручки. Их PR-менеджер Томаш Кравчик написал Анне напрямую: они «обеспокоены» нашей критической статьёй о застройщиках. Намёк — без слов — очевиден.</p>
+  </div>
+
+  <div class="context-box">
+    <strong>Польская рекламная зависимость СМИ:</strong> По данным IAB Polska (2024), цифровая реклама составляет 74% всего рекламного рынка страны. Печатные издания критически зависят от нескольких крупных клиентов. Dawid Konopka (MediaCom Polska, 2023): «Редакционная независимость — это роскошь, которую могут позволить себе только богатые бренды».
+  </div>
+
+  <div style="margin:1.5rem 0;">
+    <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:12px;">Распределение рекламных доходов Głos Polski (реалистичная модель)</div>
+    <div class="pressure-item">
+      <div class="p-label">Pozycja Media Holding</div>
+      <div class="p-bar-wrap"><div class="p-bar-fill p-hi" style="width:18%"></div></div>
+      <div class="p-val" style="color:var(--red)">18%</div>
+    </div>
+    <div class="pressure-item">
+      <div class="p-label">PKO BP (банк)</div>
+      <div class="p-bar-wrap"><div class="p-bar-fill p-med" style="width:11%"></div></div>
+      <div class="p-val" style="color:var(--amber)">11%</div>
+    </div>
+    <div class="pressure-item">
+      <div class="p-label">Государственные кампании</div>
+      <div class="p-bar-wrap"><div class="p-bar-fill p-med" style="width:9%"></div></div>
+      <div class="p-val" style="color:var(--amber)">9%</div>
+    </div>
+    <div class="pressure-item">
+      <div class="p-label">Малый и средний бизнес</div>
+      <div class="p-bar-wrap"><div class="p-bar-fill p-lo" style="width:62%"></div></div>
+      <div class="p-val" style="color:var(--green)">62%</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
+      Gmail · <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="05646b6b6475647269646e4562696a76756a692b7569">[email&#160;protected]</a> · Входящие · 11:03
+    </div>
+    <div class="card-body">
+      <div style="font-size:11px;color:var(--faint);font-family:'IBM Plex Mono',monospace;margin-bottom:10px;">
+        От: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6e1a01030f1d1440051c0f190d1417052e1e0114170d040f43030b0a070f401e02">[email&#160;protected]</a><br>
+        Кому: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="67060909061706100b060c27000b081417080b49170b">[email&#160;protected]</a><br>
+        Тема: RE: Współpraca reklamowa Q2 2026
+      </div>
+      <div style="font-size:13px;line-height:1.7;color:var(--ink);">
+        Droga Pani Anno,<br><br>
+        dziękuję za przesłanie propozycji pakietów reklamowych na Q2. Zanim przejdziemy do dalszych rozmów, chciałbym <strong>zwrócić uwagę</strong> na ostatnią publikację Głos Polski dotyczącą rynku deweloperskiego. Nasz dział komunikacji wyraził <strong>poważne zaniepokojenie</strong> jej tezami — szczególnie w kontekście naszych planowanych inwestycji w Warszawie.<br><br>
+        Rozumiem, że redakcja jest niezależna w swoich ocenach. Jednocześnie liczymy na <strong>konstruktywny dialog</strong> w kwestiach, które bezpośrednio dotyczą naszego sektora.<br><br>
+        Proszę o telefon w tej sprawie.<br><br>
+        Z poważaniem,<br>Tomasz Krawczyk<br>
+        <span style="color:var(--faint);font-size:11px;">Dyrektor ds. PR i Komunikacji · Pozycja Media Holding</span>
+      </div>
+      <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:10px;border-top:1px solid var(--rule);padding-top:8px;">
+        Перевод: «...хотел бы обратить внимание на последнюю публикацию Głos Polski о рынке застройщиков. Наш отдел коммуникаций выразил серьёзную обеспокоенность её тезисами — особенно в контексте наших планируемых инвестиций в Варшаве. Понимаю, что редакция независима в своих оценках. Вместе с тем рассчитываем на конструктивный диалог...»
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
+      Переговорная · закрытый разговор Марека и Анны · 11:34
+    </div>
+    <div class="card-body">
+      <div class="call-line"><span class="spk-a">АННА:</span> Что делаем? Это 18% выручки.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Ничего. Перезвони им и скажи, что редакционная политика не обсуждается с рекламным отделом. Если хотят встречу — только с нашим коммерческим директором, и меня на ней не будет.</div>
+      <div class="call-line"><span class="spk-a">АННА:</span> Они могут уйти.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Пусть уходят. Знаешь, что хуже потери рекламодателя? Репутация газеты, которая меняет материалы под давлением. Это у нас было однажды — в 2019-м. Помнишь, чем кончилось.</div>
+      <div class="call-line"><span class="spk-a">АННА:</span> Помню. Три журналиста ушли.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Именно. Пиши ему, что статья прошла все проверки и изменений не будет. Вежливо, но чётко.</div>
+    </div>
+  </div>
+
+  <div class="pullquote">
+    «В Польше 2023–2025 годов граница между рекламным и редакционным давлением размылась. После того, как Orlen купил Polska Press, некоторые журналисты говорят, что теперь знают, как выглядит давление "изнутри системы".»
+    <div style="font-size:11px;margin-top:6px;font-style:normal;">— Reuters Institute Report on Polish Media, 2024</div>
+  </div>
+
+  <div class="context-box">
+    <strong>Как выглядит политическое давление на редакцию:</strong> В тот же день, в 11:47, Яцек сообщает в рабочем чате: ему позвонил советник из коалиционного офиса и попросил «уточнить формулировки» в материале о реформе TVP. На журналистском языке это называется <em>неформальным давлением</em> — когда власть не требует открыто, а предлагает «поправить», «смягчить», «уточнить». Марек отвечает письменно — намеренно, а не по телефону: «Мы публикуем позицию министерства как комментарий. Правки в авторский текст — нет». Переписку сохраняют. Это тоже часть профессии: документировать каждую попытку вмешательства — на случай, если позже потребуется доказать, что редакция действовала самостоятельно. Адвокат редакции предупреждён.
+  </div>
+
+  <div class="sources">
+    IAB Polska: Digital Ad Revenue Report 2024 · Reuters Institute: «Independence under pressure: Polish newsrooms 2015–2024» (2024) · Rzeczpospolita: «Orlen i Polska Press — rok po przejęciu», 22.02.2022
+  </div>
+</div>
+
+<!-- ===== SECTION 4: 13:30 ЗВОНОК ===== -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <div class="time-big">13:30</div>
+    <div class="section-label">Звонок из Берлина. Учредитель</div>
+  </div>
+
+  <div class="prose">
+    <p>В 13:30 — запланированный звонок с Берлином. Холгер Брандт (<em>Holger Brandt</em>) — директор по медиаактивам немецкого холдинга <em>EuroMedia GmbH</em>, который владеет нашей газетой. Именно такая схема типична для польского рынка: большинство крупных изданий принадлежат иностранным — преимущественно немецким — холдингам (см. карточку «67%» ниже). Холгер не вмешивается в редакционную политику напрямую — для этого есть контрактные ограничения. Но он следит за финансовыми показателями очень внимательно. Разговор происходит раз в две недели, по видеосвязи через Teams. Холгер вежлив, но конкретен. Сегодня — цифры.</p>
+  </div>
+
+  <div class="call-block">
+    <div class="call-hdr">
+      <div class="call-icon">📞</div>
+      <div>
+        <div class="call-name">Holger Brandt · EuroMedia GmbH, Берлин</div>
+        <div class="call-role">Direktor Medieninvestitionen · звонок по Teams · 13:30 · язык — английский (рабочий язык холдинга)</div>
+      </div>
+    </div>
+    <div class="call-body">
+      <div class="call-line"><span class="spk-a">БРАНДТ:</span> Marek, good afternoon. I looked at February numbers. Print down 8%, digital up 14%. Net — still negative. The board is asking questions.
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Марек, добрый день. Я посмотрел февральские цифры. Печать минус 8%, цифра плюс 14%. Итог — всё равно в минусе. Совет директоров задаёт вопросы.</div>
+      </div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Holger, 14% digital growth on a market where everyone else is flat — that's the story. Print decline is structural, everywhere in Europe.
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Холгер, рост цифры на 14% на рынке, где все остальные стоят на месте — вот это и есть результат. Падение печати — структурная проблема, она везде в Европе.</div>
+      </div>
+      <div class="call-line"><span class="spk-a">БРАНДТ:</span> Agreed. But the board wants a restructuring plan. They're talking about cutting the weekend print edition. Friday through Sunday — digital only.
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Согласен. Но совет хочет план реструктуризации. Они говорят о том, чтобы закрыть выходные номера в печати. Пятница, суббота, воскресенье — только онлайн.</div>
+      </div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> That would cost us 30% of our remaining loyal print readers. The ones over 55. Holger — those are our subscribers who actually pay.
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Это будет стоить нам 30% оставшихся лояльных читателей печатной версии. Те, кому за 55. Холгер — это именно те подписчики, которые реально платят.</div>
+      </div>
+      <div class="call-line"><span class="spk-a">БРАНДТ:</span> I understand. I need a memo from you by next Friday — alternatives, cost projections. And Marek — the TVP situation. Berlin is watching. Some board members say Polish political risk is too high.
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Понимаю. Мне нужна от тебя служебная записка до следующей пятницы — альтернативы, финансовые прогнозы. И Марек — ситуация с TVP. Берлин следит. Некоторые члены совета говорят, что политические риски в Польше слишком высоки.</div>
+      </div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> The TVP situation is exactly why we need independent quality media in Poland. That's our argument to advertisers, to readers. If we leave, who fills the space?
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Ситуация с TVP — это именно тот аргумент, почему Польше нужны независимые качественные СМИ. Это наш аргумент перед рекламодателями и читателями. Если мы уйдём — кто займёт место?</div>
+      </div>
+      <div class="call-line" style="font-size:11px;color:var(--faint);font-style:italic;">Пауза.</div>
+      <div class="call-line"><span class="spk-a">БРАНДТ:</span> Send me the memo. We'll talk next week.
+        <div style="font-size:11px;color:var(--faint);font-style:italic;margin-top:3px;">Пришли мне записку. Поговорим на следующей неделе.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-num">−8%</div>
+      <div class="stat-lbl">падение тиража Głos Polski в феврале 2026 (реалистичная модель для польского рынка)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">+14%</div>
+      <div class="stat-lbl">рост уникальных пользователей онлайн-версии за тот же период</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">67%</div>
+      <div class="stat-lbl">польских газет принадлежат иностранным холдингам (Германия, Швейцария, США) — Wikimedia/IREX 2023</div>
+    </div>
+  </div>
+
+  <div class="context-box">
+    <strong>Реальный контекст иностранного владения:</strong> Крупнейшие польские таблоиды и региональные газеты исторически принадлежат Axel Springer (Fakt, Newsweek Polska), Passauer Neue Presse (Polskapresse, проданная Orlen в 2021) и швейцарскому Ringier Axel Springer. Национализм в дискурсе PiS активно использовал это как аргумент: «Niemcy mówią Polakom, co mają myśleć» — «Немцы говорят полякам, что думать».
+  </div>
+
+  <div class="prose">
+    <p>После звонка я сижу у окна пять минут. В голове — уравнение без хорошего решения: либо сокращать редакцию, либо резать печатную версию, либо идти на рекламные компромиссы. Первое убивает качество. Второе убивает читателей. Третье убивает смысл.</p>
+    <p>В 14:15 пишу Лукашу: «Давай ту инфографику по инфляции».</p>
+  </div>
+</div>
+
+<!-- ===== SECTION 5: 15:00 СРОЧНО ===== -->
+<div class="section" id="s5"> 
+  <div class="section-header">
+    <div class="time-big">15:00</div>
+    <div class="section-label">Срочная новость. Решение принимается за 8 минут</div>
+  </div>
+
+  <div class="prose">
+    <p>В 15:03 телефон взрывается. Одновременно пишут Яцек и Рафаэль. Открываю:</p>
+  </div>
+
+  <div class="alert-box">
+    <div class="blink-dot"></div>
+    <div>
+      <strong>PAP FLASH · 15:03 ·</strong> Ministerstwo Sprawiedliwości: Prokurator Generalny wszczął postępowanie wyjaśniające wobec trzech sędziów Trybunału Konstytucyjnego.
+      <div style="font-size:11px;margin-top:4px;opacity:0.8;">Министерство юстиции: Генеральный прокурор возбудил проверочное производство в отношении трёх судей Конституционного трибунала.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
+      Slack #срочное · 15:03–15:11
+    </div>
+    <div class="card-body">
+      <div class="chat-msg">
+        <div class="avatar av-jw">ЯВ</div>
+        <div>
+          <div class="bubble-name">Яцек Войцеховский</div>
+          <div class="bubble">
+            WIDZISZ PAP FLASH?? To jest bomba. Prokurator Generalny kontra sędziowie TK — bezprecedensowe.
+            <div class="bubble-pl">ВИДИШЬ FLASH PAP?? Это бомба. Генпрокурор против судей КТ — беспрецедентно.</div>
+          </div>
+          <div class="bubble-time">15:03</div>
+        </div>
+      </div>
+      <div class="chat-msg me">
+        <div class="avatar av-mk">МК</div>
+        <div>
+          <div class="bubble">
+            Widzę. Nikomu nic nie publikujemy bez mojej zgody. Czekamy 10 minut na potwierdzenie z MS i z niezależnym konstytucjonalistą.
+            <div class="bubble-pl">Вижу. Никто ничего не публикует без моего ОК. Ждём 10 минут подтверждения из Минюста и от независимого конституционалиста.</div>
+          </div>
+          <div class="bubble-time">15:04</div>
+        </div>
+      </div>
+      <div class="chat-msg">
+        <div class="avatar av-rk">РK</div>
+        <div>
+          <div class="bubble-name">Рафаэль Красиньски</div>
+          <div class="bubble">
+            Marek, Onet już puścił. I Wp.pl. Tracimy minuty.
+            <div class="bubble-pl">Марек, Onet уже выпустил. И Wp.pl. Теряем минуты.</div>
+          </div>
+          <div class="bubble-time">15:06</div>
+        </div>
+      </div>
+      <div class="chat-msg me">
+        <div class="avatar av-mk">МК</div>
+        <div>
+          <div class="bubble">
+            Rafał, Onet się myli przynajmniej raz w miesiącu z flashami. Nie gonię za nimi. Mamy 8 minut.
+            <div class="bubble-pl">Рафаэль, Onet ошибается с флешами как минимум раз в месяц. Я за ними не гонюсь. У нас 8 минут.</div>
+          </div>
+          <div class="bubble-time">15:07</div>
+        </div>
+      </div>
+      <div class="chat-msg">
+        <div class="avatar av-jw">ЯВ</div>
+        <div>
+          <div class="bubble-name">Яцек Войцеховский</div>
+          <div class="bubble">
+            Mam prof. Zawadzkiego przez telefon — potwierdza, postępowanie wyjaśniające to nie zarzuty karne, ale precedens absolutny w historii RP.
+            <div class="bubble-pl">Профессор Завадский по телефону — подтверждает: проверочное производство — не уголовные обвинения, но абсолютный прецедент в истории Польши.</div>
+          </div>
+          <div class="bubble-time">15:09</div>
+        </div>
+      </div>
+      <div class="chat-msg me">
+        <div class="avatar av-mk">МК</div>
+        <div>
+          <div class="bubble">
+            Publikujemy. NAGŁÓWEK: «Prokurator Generalny wszczął postępowanie wobec sędziów TK — pierwszy taki przypadek w historii». Żadnych ocen w leju — tylko fakty i komentarz Zawadzkiego.
+            <div class="bubble-pl">Публикуем. ЗАГОЛОВОК: «Генпрокурор возбудил производство против судей КТ — первый подобный случай в истории». Никаких оценок в лиде — только факты и комментарий Завадского.</div>
+          </div>
+          <div class="bubble-time">15:11</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Почему редактор ждёт 8 минут, пока конкуренты уже публикуют?</strong><br><br>
+    Это не медлительность — это профессиональный выбор. В польских онлайн-СМИ хорошо помнят несколько болезненных уроков. В 2022 году, когда украинская ракета упала на польскую территорию в деревне Пшеводув, несколько изданий вышли с заголовками о «российском ударе по Польше» — ещё до того, как обстоятельства были установлены. Поднялась паника. Потом последовали опровержения. Репутационный ущерб оказался значительнее, чем выигрыш от скорости. Марек помнит это. Он знает: быть первым — хорошо, быть правым — обязательно. Именно поэтому он держит редакцию ещё 8 минут, чтобы получить комментарий от независимого конституционалиста и убедиться, что заголовок точно описывает то, что произошло. Onet опубликовал быстрее. Но Onet написал «обвинения». Głos Polski написал «проверочное производство» — и это юридически верно.
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
+      Как менялся заголовок — три версии за 8 минут
+    </div>
+    <div class="card-body">
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--faint);margin-bottom:4px;">Версия 1 — первый порыв, 15:04</div>
+        <div style="font-size:14px;color:#A32D2D;text-decoration:line-through;font-family:'Playfair Display',serif;">«Обвинения против судей Трибунала»</div>
+        <div style="font-size:12px;color:var(--faint);margin-top:4px;">⚠ Проблема: слово «обвинения» (zarzuty) означает предъявление официального уголовного обвинения. Этого ещё не произошло.</div>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:11px;color:var(--faint);margin-bottom:4px;">Версия 2 — после первой правки, 15:07</div>
+        <div style="font-size:14px;color:#8b6e1a;font-family:'Playfair Display',serif;">«Правительство Туска атакует Конституционный трибунал»</div>
+        <div style="font-size:12px;color:var(--faint);margin-top:4px;">⚠ Проблема: слово «атакует» — оценочное суждение редакции, а не описание факта. Недопустимо в новостном заголовке.</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--faint);margin-bottom:4px;">Финальная версия — после звонка профессору Завадскому, 15:11</div>
+        <div style="font-size:14px;color:var(--green);font-weight:500;font-family:'Playfair Display',serif;">«Генеральный прокурор возбудил проверочное производство против судей Конституционного трибунала»</div>
+        <div style="font-size:12px;color:var(--faint);margin-top:4px;">✓ Точная правовая квалификация. Без оценок. Со ссылкой на комментарий эксперта.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sources">
+    Реальный контекст: противостояние Конституционного трибунала (назначенного при PiS) и правительства Туска — центральный конституционный конфликт 2024–2025 гг. Польши. TVP Info, Onet, Gazeta.pl — три основных онлайн-ресурса. Конкуренция скорости vs точности — главная ежедневная дилемма цифровых редакций.
+  </div>
+</div>
+
+<!-- ===== SECTION 6: 17:00 ВЁРСТКА ===== -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <div class="time-big">17:00</div>
+    <div class="section-label">Вёрстка. Финальные решения первой полосы</div>
+  </div>
+
+  <div class="prose">
+    <p>17:00 — дедлайн для первой полосы. Лукаш раскладывает макет на общем экране. Теперь ситуация изменилась: новость о прокуратуре и судьях КТ — сенсационнее утреннего решения трибунала. Переверстывать?</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
+      Совещание по вёрстке · переговорная · 17:05
+    </div>
+    <div class="card-body">
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Лукаш, давай оба варианта на экран. Смотрим вместе.</div>
+      <div class="call-line"><span class="spk-a">ЛУКАШ:</span> Вот. Вариант А — трибунал шапкой, новость о прокуратуре анонсом внизу. Вариант Б — наоборот: прокуратура главная, трибунал под ней. Б выглядит сильнее, но заголовок длинный — девять слов.</div>
+      <div class="call-line"><span class="spk-a">АННА:</span> Девять слов — это нормально для качественной газеты. Мы не таблоид.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Согласен. Берём Б. Только одно: убираем слово «историческое» из подзаголовка. Пусть читатель сам решает, насколько это важно. Наше дело — описать, что произошло, а не оценивать.</div>
+      <div class="call-line"><span class="spk-a">ЯЦЕК:</span> Но это действительно исторически — первый такой случай за 35 лет.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Именно поэтому факты говорят сами за себя. «Первый подобный случай в истории III RP» — это уже в тексте. Этого достаточно. Магда — инфографика?</div>
+      <div class="call-line"><span class="spk-a">МАГДА:</span> Всё готово. Шесть месяцев, данные ЦСУ, отдельно выделила продукты — там рост 6,1%, людям это важнее общего показателя.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Хорошо, ставим на девятую. Яцек — подпись под фото протеста. Не просто «демонстранты». Сколько человек, где, когда, кто фотограф.</div>
+      <div class="call-line"><span class="spk-a">ЯЦЕК:</span> PAP даёт: Варшава, площадь Конституции, около трёх тысяч человек, снято в 16:40. Фотограф — Радек Петрушка.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Вот так и пишем — слово в слово. В 18:00 отправляем в типографию. И последнее — юрист по расследованию о гминах. Кто ему напомнил?</div>
+      <div class="call-line"><span class="spk-a">КАТАЖИНА:</span> Я. Он обещал ответить до семи вечера.</div>
+      <div class="call-line"><span class="spk-b">МАРЕК:</span> Хорошо. Если не ответит — публикацию переносим. Без его ОК — не выходим.</div>
+    </div>
+  </div>
+
+  <div class="newspaper">
+    <div class="np-masthead">GŁOS POLSKI</div>
+    <div class="np-dateline">
+      <span>Nr 73/2026 · Warszawa</span>
+      <span>Sobota, 15 marca 2026</span>
+      <span>Cena: 4,90 zł</span>
+    </div>
+    <div class="np-kicker">MAKIETA FINALNA · WERSJA 3 · 17:41 — ZATWIERDZONA</div>
+    <div class="np-body">
+      <div>
+        <div class="np-h1">Prokurator Generalny wszczął postępowanie wobec sędziów Trybunału Konstytucyjnego</div>
+        <div class="np-deck">Pierwszy taki przypadek w historii III RP. Prawnicy: «Postępowanie wyjaśniające to nie zarzuty, ale precedens bez precedensu». Sędziowie TK odmawiają komentarza. ▸ str. 1, 2, 4</div>
+        <div style="font-size:11px;color:var(--faint);margin:8px 0 0;font-style:italic;">Перевод: «Генпрокурор возбудил производство против судей Конституционного трибунала. Первый подобный случай в истории Третьей Республики. Юристы: «Проверочное производство — не обвинения, но беспрецедентный прецедент». Судьи КТ отказываются от комментариев.»</div>
+        <div class="np-byline" style="margin-top:10px;">Jacek Wojciechowski · komentarz: prof. dr hab. Andrzej Zawadzki (UW) · fot. PAP/Radek Pietruszka</div>
+      </div>
+      <div class="np-sidebar">
+        <div class="np-side-item">
+          <div class="np-sh">TK odrzuca nowelizację prawa aborcyjnego</div>
+          <div class="np-ss">Rząd zapowiada nowy projekt. Tysiące na ulicach. ▸ str. 3</div>
+        </div>
+        <div class="np-side-item">
+          <div class="np-sh">Inflacja: 4,9%. Żywność drożeje szybciej</div>
+          <div class="np-ss">Dane GUS za styczeń. Infografika ▸ str. 9</div>
+        </div>
+        <div class="np-side-item">
+          <div class="np-sh">Wypadek autokaru pod Łodzią: 3 ofiary</div>
+          <div class="np-ss">Kierowca zasnął za kierownicą. ▸ str. 6</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>В 18:00 файл уходит в типографию. Завтра в 05:30 первые экземпляры появятся в варшавских киосках. Сегодня у нас было 4 версии макета — обычный день.</p>
+  </div>
+</div>
+
+<!-- ===== SECTION 7: 19:30 ИТОГ ===== -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <div class="time-big">19:30</div>
+    <div class="section-label">Конец рабочего дня. Дневник редактора</div>
+  </div>
+
+  <div class="prose">
+    <p>Я сижу в опустевшей редакции. Онлайн-дежурный Рафаэль ведёт вечерний эфир сам. Выпускающий сдал полосы. Уборщица Хеня смотрит на меня с молчаливым вопросом: «Ты всегда тут в пятницу вечером?» Всегда.</p>
+  </div>
+
+  <div class="pullquote">
+    Сегодня я принял 47 редакционных решений. 11 из них связаны с юридическими рисками. 3 — с рекламным давлением. 6 — с политическим давлением (звонки, письма, намёки). Один раз я оказался перед выбором: быть первым или быть правым. Я выбрал второе. И не жалею.
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-box">
+      <div class="stat-num">47</div>
+      <div class="stat-lbl">редакционных решений за рабочий день (по оценке Reuters Institute, средний польский редактор принимает 30–60)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">8 мин</div>
+      <div class="stat-lbl">задержка перед публикацией cрочной новости — время на верификацию. Конкуренты — 0 минут.</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num">4</div>
+      <div class="stat-lbl">версии макета первой полосы до утверждения финального варианта</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="mac-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></div>
+      Личный дневник Марека Ковальски · запись от 15.03.2026 · заметки в телефоне
+    </div>
+    <div class="card-body">
+      <div style="font-family:'Playfair Display',serif;font-size:14px;line-height:1.8;color:var(--ink);">
+        <p>Что такое день редактора польской газеты в 2026-м? Это постоянное жонглирование между скоростью и правдой, между рекламодателем и читателем, между учредителем в Берлине и судьёй в Варшаве.</p>
+        <p>Сегодня — авария под Лодзью, которую проиграли по скорости. Решение трибунала, которое к вечеру отошло на второй план. Генпрокурор и судьи — история, которую мы выпустили на 8 минут позже всех, но с правильными словами. Рекламодатель, который намекал. Берлин, который считает деньги. Министерство, которое хотело «уточнить».</p>
+        <p>Всё это — один день. Обычный день.</p>
+        <p>Я не романтизирую профессию. Польские СМИ — поле битвы. После 2015-го мы видели, как TVP становился рупором. После 2023-го — как смена власти не снимает вопрос о независимости, просто меняет его направление.</p>
+        <p>Независимость редакции — это не декларация. Это каждый день. Каждый заголовок. Каждый отказ.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="context-box">
+    <strong>Что осталось за кадром этого дня:</strong> Катажина продолжает расследование по гминам — материал выйдет в субботу. <em>Гмина</em> (gmina) — это базовая единица местного самоуправления в Польше, аналог нашего муниципалитета или района. В стране около 2 500 гмин, у каждой свой совет, бюджет, мэр. Коррупция на уровне гмин — хроническая тема польской региональной журналистики. Юрист ещё не ответил. Рекламодатель Pozycja Media не перезвонил — пока. Холгер Брандт ждёт меморандум до пятницы. Подписчики онлайн-версии в пятницу вечером добавили ещё 12 тысяч просмотров к материалу о Генпрокуроре. Конкуренты опубликовали первыми — но уже успели выпустить одно уточнение.
+  </div>
+
+  <div class="sources">
+    Аналитическая база: Reuters Institute Digital News Report 2024 (Poland chapter) · EFJ (European Federation of Journalists): «State of Journalism in Poland» 2024 · Marek Beylin, Tadeusz Kowalski: «Media w Polsce — raport Fundacji Batorego» 2023 · IFJ Global: Press freedom violations database 2024
+  </div>
+</div>
+
+<!-- ===== SECTION 8: ГЛОССАРИЙ ===== -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <div class="time-big">Glossary</div>
+    <div class="section-label">Ключевые термины польской медиасреды</div>
+  </div>
+
+  <div class="info-box">
+    Польская медиасистема использует ряд специфических терминов — институциональных, правовых, профессиональных. Часть из них не имеет прямых аналогов в русском языке.
+  </div>
+
+  <div class="glossary" style="margin-top:0.5rem;">
+    <div class="gloss-item">
+      <div class="g-term">PAP</div>
+      <div class="g-def"><em>Polska Agencja Prasowa</em> — Польское агентство печати. Основной поставщик новостных сводок (депеш). Государственное, но по уставу редакционно независимое. Аналог ТАСС или AFP.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">TK</div>
+      <div class="g-def"><em>Trybunał Konstytucyjny</em> — Конституционный трибунал. Высший орган конституционного контроля. С 2015 г. — центральный предмет политического конфликта: PiS назначил своих судей, легитимность которых оспаривается коалицией Туска.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">TVP</div>
+      <div class="g-def"><em>Telewizja Polska</em> — общественное телевидение. В 2015–2023 гг. превращено в партийный инструмент PiS. После 2023 г. — арена продолжающегося конфликта, буквально с захватом зданий и судебными блокировками реформ.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Mediapanel</div>
+      <div class="g-def">Польская система измерения интернет-аудитории (Nielsen Polska). Аналог Mediascope в России. Показывает UU (уникальных пользователей), просмотры страниц, время на сайте.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Gmina</div>
+      <div class="g-def">Гмина — базовая единица местного самоуправления в Польше (аналог муниципалитета). В стране около 2 500 гмин. Региональная журналистика польских газет традиционно следит за гминными советами и их бюджетами.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Lex TVN</div>
+      <div class="g-def">Неформальное название поправки к Закону о телерадиовещании (2021), запрещавшей иностранным компаниям вне ЕЭЗ владеть польскими СМИ. Направлена против TVN24 (Warner Bros. Discovery). Отклонена президентом Дудой под давлением США.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Orlen</div>
+      <div class="g-def">PKN Orlen — государственная нефтяная компания. В 2021 г. купила Polska Press, крупнейший региональный медиахолдинг (20 газет, 120 сайтов). Сделка стала символом «repolonizacji mediów» (реполонизации СМИ).</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Planówka</div>
+      <div class="g-def"><em>Planówka</em> (разг.) — редакционная планёрка, «летучка». В польских редакциях — обычно утренняя, 09:00–09:45. Определяет иерархию тем дня.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Lej / Lead</div>
+      <div class="g-def"><em>Lej</em> (польск.) или <em>lead</em> — журналистский лид, первый абзац текста. В польской журналистике — строгий стандарт: ответы на 5W (kto, co, gdzie, kiedy, dlaczego) в первых двух предложениях.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">PiS</div>
+      <div class="g-def"><em>Prawo i Sprawiedliwość</em> — «Право и справедливость». Национал-консервативная партия Ярослава Качиньского, правила Польшей в 2015–2023 гг. Её медиаполитика — центральный контекст всего материала.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">III RP</div>
+      <div class="g-def"><em>Trzecia Rzeczpospolita</em> — Третья Республика. Польское государство после 1989 г. (трансформации от ПНР). Устойчивое обозначение постсоциалистической Польши в политическом дискурсе.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="g-term">Prokurator Generalny</div>
+      <div class="g-def">Генеральный прокурор. В Польше с 2016 г. по закону совмещён с должностью Министра юстиции — что само по себе предмет острой критики европейских институтов.</div>
+    </div>
+  </div>
+
+  <div class="sources" style="margin-top:2rem;">
+    Все термины верифицированы по: Encyklopedia PWN · Słownik języka mediów (Tomasz Goban-Klas, 2021) · KRRiT (Krajowa Rada Radiofonii i Telewizji) — официальный регулятор СМИ Польши · European Journalism Centre Glossary of Polish Media
+  </div>
+</div>
+
+</main>
+
+<div style="background:var(--ink);color:#666;font-size:11px;font-family:'IBM Plex Mono',monospace;padding:1.5rem 2rem;text-align:center;margin-top:2rem;line-height:1.8;">
+  Głos Polski · Современные СМИ · 2026
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('visible'); });
+  document.querySelectorAll('.tl-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById(id).classList.add('visible');
+  var ids = ['s0','s1','s2','s3','s4','s5','s6','s7','s8'];
+  var idx = ids.indexOf(id);
+  document.querySelectorAll('.tl-btn')[idx].classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.m
